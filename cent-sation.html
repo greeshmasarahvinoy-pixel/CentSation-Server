@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cent-sation</title>
+   <style>
+       body {
+           font-family: 'Times New Roman', Times, serif;
+           margin: 20px;
+           background-color: #f5f5dc; /* Beige background */
+           color: #292313; /* Darker brown text */
+       }
+       h1 {
+           text-align: center;
+           font-size: 48px;
+           font-family: 'Times New Roman', cursive;
+           color: #5d4b39; /* Darker brown for headers */
+           margin-bottom: 20px;
+       }
+       h2 {
+           text-align: center;
+           font-size: 24px;
+           margin-bottom: 10px;
+       }
+       .container {
+           max-width: 1500px;
+           margin: 0 auto;
+           padding: 50px;
+           background-color: #fffaf0;
+           border-radius: 10px;
+           box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+       }
+       .notes-container {
+           background-color: #fffaf0;
+           padding: 20px;
+           border-radius: 5px;
+           margin-bottom: 10px;
+       }
+
+textarea {
+   width: 100%;
+   height: 80px;
+   padding: 10px;
+   margin-bottom: 10px;
+   border-radius: 5px;
+   border: 1px solid #dcdcdc;
+}
+       input, button {
+           width: 100%;
+           padding: 10px;
+           margin: 10px 0;
+           border-radius: 5px;
+           border: 1px solid #dcdcdc;
+       }
+       input:focus::placeholder {
+           color: transparent;
+       }
+       input::placeholder {
+           color: #5d4b39; /* Placeholder text in darker brown */
+       }
+       button {
+           background-color: #5d4b39; /* Darker brown button background */
+           color: white;
+           cursor: pointer;
+           transition: background-color 0.3s ease;
+       }
+       button:hover {
+           background-color: #8e6e53; /* Slightly lighter hover effect */
+       }
+       table {
+           width: 100%;
+           border-collapse: collapse;
+           margin-top: 20px;
+       }
+       th, td {
+           padding: 12px;
+           text-align: center;
+       }
+       th {
+           background-color: #d6c6b8;
+       }
+       td {
+           background-color: #f0e2d0;
+       }
+       .progress-bar-container {
+           position: relative;
+           background-color: #dcdcdc;
+           border-radius: 20px;
+           height: 30px;
+           margin: 20px 0;
+       }
+       .progress-bar {
+           height: 100%;
+           background-color: #5d4b39; /* Darker brown progress bar */
+           border-radius: 20px;
+           width: 0;
+           color: white;
+           text-align: center;
+           line-height: 30px;
+           transition: width 0.3s;
+       }
+       .savings-goal-line {
+           position: absolute;
+           height: 100%;
+           border-left: 3px solid red;
+           top: 0;
+           display: none;
+       }
+       .over-budget-warning {
+           color: red;
+           font-weight: bold;
+           display: none;
+           text-align: center;
+       }
+       .notes {
+           width: 100%;
+           background-color: #5d4b39; /* Darker brown for notes background */
+           color: white;
+           padding: 5px;
+           border: none;
+           font-style: italic;
+           text-align: left;
+           resize: none;
+       }
+       .notes:focus {
+           background-color: #8e6e53; /* Slightly lighter focus */
+       }
+   </style>
+</head>
+<body>
+
+   <div id="loginPage" class="container">
+       <h1>Cent-Sation is here to help users like you get started with managing money</h1>
+       <h2>Login</h2>
+       <input type="text" id="name" placeholder="Name*" required>
+       <input type="number" id="age" placeholder="Age*" required>
+       <input type="number" id="goal" placeholder="Monthly Saving Goal*" required>
+       <input type="number" id="monthlyIncome" placeholder="Monthly Income*" required>
+       <input type="date" id="startDate" placeholder="Start Date*" required>
+       <button onclick="submitLogin()">Submit</button>
+   </div>
+
+   <div id="categoryPage" class="container" style="display:none;">
+       <h1>Welcome to Cent-Sation, <span id="userName"></span></h1>
+       <h2>Categories</h2>
+       <div id="categoryList"></div>
+       <button onclick="addCategory()">Add New Category</button>
+       <button onclick="goToExpenseTracker()">Go to Expense Tracker</button>
+       <button onclick="goToLogin()">Go Back to Login</button>
+       <button onclick="goToNotes()">Go to Notes</button>
+
+   </div>
+
+   <div id="notesPage" class="container notes-page" style="display:none;">
+       <h1>Notes</h1>
+       <div id="notesList"></div>
+       <textarea id="noteInput" placeholder="Write your notes here..."></textarea>
+       <button onclick="addNote()">Add Note</button>
+       <button onclick="goToCategoryInput()">Go to Category Input</button>
+   </div>
+ 
+   <div id="expenseTrackerPage" class="container" style="display:none;">
+       <h1>Welcome to Cent-Sation, <span id="userName"></span></h1>
+       <h2>Expense Tracker</h2>
+
+       <div class="progress-bar-container">
+           <div class="progress-bar" id="progressBar">0%</div>
+           <div class="savings-goal-line" id="savingsGoalLine"></div>
+       </div>
+       <p class="over-budget-warning" id="overBudgetWarning">You have exceeded your spending limit!</p>
+
+       <table id="budgetTable">
+           <tr>
+               <th>Date</th>
+               <th>Item</th>
+               <th>Category</th>
+               <th>Money Spent</th>
+               <th>Remaining Budget</th>
+               <th>Notes</th>
+               <th>Action</th>
+           </tr>
+       </table>
+       <button onclick="addRow()">Add Expense</button>
+       <button onclick="goToCategoryInput()">Go to Category Input</button>
+       <button onclick="goToLogin()">Go Back to Login</button>
+   </div>
+
+   <script>
+       let categories = [];
+       let monthlyIncome;
+       let goalAmount = 0;
+       let startDate;
+       let totalSpent = 0;
+
+       function submitLogin() {
+           const name = document.getElementById('name').value;
+           const age = document.getElementById('age').value;
+           const goal = parseFloat(document.getElementById('goal').value);
+           monthlyIncome = parseFloat(document.getElementById('monthlyIncome').value);
+           startDate = new Date(document.getElementById('startDate').value);
+
+           if (name && age && goal && monthlyIncome && startDate) {
+               document.getElementById('userName').textContent = name;
+               goalAmount = goal;
+
+               let savingsPercentage = (goal / monthlyIncome) * 100;
+               categories.push({
+                   id: 'savingsCategory',
+                   name: 'Savings',
+                   percentage: savingsPercentage
+               });
+
+               document.getElementById('loginPage').style.display = 'none';
+               document.getElementById('categoryPage').style.display = 'block';
+               document.getElementById('categoryList').innerHTML = '';
+               displayCategories();
+           } else {
+               alert("Please fill in all required fields.");
+           }
+       }
+
+       function updateCategories() {
+           categories.forEach((category, index) => {
+               const categoryNameInput = document.getElementById(`${category.id}Name`);
+               const categoryPercentageInput = document.getElementById(`${category.id}Percentage`);
+
+               if (categoryNameInput && categoryPercentageInput) {
+                   category.name = categoryNameInput.value;
+                   category.percentage = parseFloat(categoryPercentageInput.value) || 0;
+               }
+           });
+       }
+
+       function goToExpenseTracker() {
+           updateCategories();
+           document.getElementById('categoryPage').style.display = 'none';
+           document.getElementById('expenseTrackerPage').style.display = 'block';
+
+           // Set savings goal line
+           const savingsGoalLine = document.getElementById('savingsGoalLine');
+           const savingsGoalPercentage = (goalAmount / monthlyIncome) * 100;
+           const spendingPercentage = 100 - savingsGoalPercentage;
+           savingsGoalLine.style.left = spendingPercentage + '%';
+           savingsGoalLine.style.display = 'block';
+       }
+
+       function displayCategories() {
+           document.getElementById('categoryList').innerHTML = '';
+           categories.forEach(category => {
+               const categoryElement = document.createElement('div');
+               categoryElement.innerHTML = `
+                   <label for="${category.id}Name">Category Name:</label>
+                   <input type="text" id="${category.id}Name" value="${category.name}">
+                   <label for="${category.id}Percentage">Percentage of Income:</label>
+                   <input type="number" id="${category.id}Percentage" value="${category.percentage}" min="0" max="100">
+               `;
+               document.getElementById('categoryList').appendChild(categoryElement);
+           });
+       }
+
+       function addCategory() {
+           const categoryId = `category${categories.length + 1}`;
+           categories.push({ id: categoryId, name: '', percentage: 0 });
+           displayCategories();
+       }
+
+       function addRow() {
+           const table = document.getElementById('budgetTable');
+           const row = table.insertRow();
+           row.insertCell().innerHTML = `<input type="date">`;
+           row.insertCell().innerHTML = `<input type="text" placeholder="Item Name">`;
+           row.insertCell().innerHTML = createCategoryDropdown();
+           row.insertCell().innerHTML = `<input type="number" placeholder="Amount Spent">`;
+           row.insertCell().innerHTML = `<span class="remaining-budget"></span>`;
+           row.insertCell().innerHTML = `<textarea class="notes" placeholder="Optional Notes"></textarea>`;
+           row.insertCell().innerHTML = `<button onclick="deleteRow(this)">Delete</button>`;
+       }
+
+       function createCategoryDropdown() {
+           let dropdown = '<select>';
+           categories.forEach(category => {
+               dropdown += `<option value="${category.name}">${category.name}</option>`;
+           });
+           dropdown += '</select>';
+           return dropdown;
+       }
+
+       function deleteRow(button) {
+           const row = button.parentNode.parentNode;
+           row.parentNode.removeChild(row);
+           calculateRemainingBudget();
+       }
+
+       function calculateRemainingBudget() {
+           const rows = document.querySelectorAll("#budgetTable tr:not(:first-child)");
+           totalSpent = 0;
+
+           rows.forEach(row => {
+               const spentInput = row.cells[3].querySelector("input");
+               const spent = parseFloat(spentInput.value) || 0;
+               totalSpent += spent;
+               const remaining = monthlyIncome - totalSpent;
+               row.cells[4].querySelector(".remaining-budget").textContent = remaining.toFixed(2);
+           });
+
+           const progressBar = document.getElementById('progressBar');
+           const spentPercentage = (totalSpent / monthlyIncome) * 100;
+           progressBar.style.width = spentPercentage + '%';
+           progressBar.textContent = spentPercentage.toFixed(2) + '%';
+
+           const overBudgetWarning = document.getElementById('overBudgetWarning');
+           if (totalSpent > monthlyIncome) {
+               overBudgetWarning.style.display = 'block';
+           } else {
+               overBudgetWarning.style.display = 'none';
+           }
+       }
+
+       function goToLogin() {
+           document.getElementById('categoryPage').style.display = 'none';
+           document.getElementById('expenseTrackerPage').style.display = 'none';
+           document.getElementById('notesPage').style.display = 'none';
+           document.getElementById('loginPage').style.display = 'block';
+       }
+
+       function goToNotes() {
+           document.getElementById('categoryPage').style.display = 'none';
+           document.getElementById('expenseTrackerPage').style.display = 'none';
+           document.getElementById('notesPage').style.display = 'block';
+       }
+
+       function goToCategoryInput() {
+           document.getElementById('expenseTrackerPage').style.display = 'none';
+           document.getElementById('notesPage').style.display = 'none';
+           document.getElementById('categoryPage').style.display = 'block';
+       }
+
+       function addNote() {
+           const noteText = document.getElementById("noteInput").value.trim();
+           if (noteText) {
+               const noteElement = document.createElement("div");
+               noteElement.className = "notes-container";
+               noteElement.textContent = noteText;
+               document.getElementById("notesList").appendChild(noteElement);
+               document.getElementById("noteInput").value = "";
+           }
+       }
+
+   </script>
+</body>
+</html>
